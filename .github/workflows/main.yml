@@ -37,15 +37,21 @@ jobs:
     - name: Test Backend
       working-directory: ./backend
       run: npm test -- --passWithNoTests
+
+    - name: Set up Docker Compose
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y docker-compose-plugin
+        docker compose version
       
     - name: Build and Test Docker
       run: |
-        docker-compose build
-        docker-compose up -d
+        docker compose build
+        docker compose up -d
         sleep 10
-        docker-compose ps
-        docker-compose logs
-        docker-compose down
+        docker compose ps
+        docker compose logs
+        docker compose down
 
   deploy:
     needs: build-and-test
