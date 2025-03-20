@@ -1,0 +1,58 @@
+name: Game RPG CI/CD
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        
+    - name: Install Frontend Dependencies
+      working-directory: ./frontend
+      run: npm install
+      
+    - name: Install Backend Dependencies
+      working-directory: ./backend
+      run: npm install
+      
+    - name: Build Frontend
+      working-directory: ./frontend
+      run: npm run build
+      
+    - name: Test Frontend
+      working-directory: ./frontend
+      run: npm test -- --passWithNoTests
+      
+    - name: Test Backend
+      working-directory: ./backend
+      run: npm test -- --passWithNoTests
+      
+    - name: Build and Test Docker
+      run: |
+        docker-compose build
+        docker-compose up -d
+        sleep 10
+        docker-compose ps
+        docker-compose logs
+        docker-compose down
+
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+    - name: Deploy to production
+      run: echo "Add your deployment steps here"
+      # Ici vous ajouterez les étapes de déploiement vers votre serveur de production 
