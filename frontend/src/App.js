@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from './services/api';
 import CharacterCreation from './components/CharacterCreation';
 import GameEvent from './components/GameEvent';
@@ -12,11 +12,7 @@ function App() {
     const [showCreation, setShowCreation] = useState(false);
     const [gameStarted, setGameStarted] = useState(false);
 
-    useEffect(() => {
-        loadCharacters();
-    }, []);
-
-    const loadCharacters = async () => {
+    const loadCharacters = useCallback(async () => {
         try {
             const loadedCharacters = await api.getCharacters();
             setCharacters(loadedCharacters);
@@ -28,7 +24,11 @@ function App() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [selectedCharacter]);
+
+    useEffect(() => {
+        loadCharacters();
+    }, [loadCharacters]);
 
     const handleCharacterCreated = (newCharacter) => {
         setCharacters(prev => [...prev, newCharacter]);
